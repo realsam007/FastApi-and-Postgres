@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--surface:#121829;--surface2:#182036;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);
+  --text:#e8ebf4;--muted:#8d96ad;--a1:#8b97ff;--a2:#5fd6c3;--danger:#ff6b7a;--ok:#5fd6c3;
+  --grad:linear-gradient(135deg,var(--a1),var(--a2));
+  --serif:"Fraunces",Georgia,serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(139,151,255,.13),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(95,214,195,.08),transparent 60%);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,3vw,32px) 64px}
+
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.02em;line-height:1.05}
+.sub{color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:8px;font-size:.92rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 0 transparent;transition:.3s}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.off{background:var(--danger);box-shadow:0 0 10px var(--danger)}
+
+.btn{border:1px solid var(--line2);background:var(--surface2);padding:10px 16px;border-radius:10px;font-weight:500;transition:transform .15s,border-color .2s,background .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:rgba(255,255,255,.28);background:#1e2842}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--grad);color:#0a0e1a;border:0;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08);background:var(--grad)}
+.btn.danger{background:rgba(255,107,122,.12);border-color:rgba(255,107,122,.4);color:var(--danger)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat{background:linear-gradient(180deg,var(--surface),rgba(18,24,41,.6));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat span{color:var(--muted);font-size:.85rem}
+.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:1.9rem;letter-spacing:-.01em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding:14px;border-bottom:1px solid var(--line)}
+.field{position:relative;flex:1 1 180px;min-width:0}
+.field input,.tools select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:border-color .2s}
+.field input:focus,.tools select:focus,.fm input:focus{border-color:var(--a1);outline:0}
+.field.id{display:flex;gap:6px;flex:1 1 220px}
+.tools select{width:auto;flex:0 0 auto}
+
+.banner{display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:rgba(139,151,255,.1);border-bottom:1px solid var(--line);font-size:.92rem}
+.banner.show{display:flex}
+.banner button{background:none;border:0;color:var(--a1);font-weight:600}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:.85rem;padding:12px 16px}
+td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:middle}
+tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,255,255,.025)}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:600;background:var(--surface2);border:1px solid var(--line2);flex:none}
+.who small{display:block;color:var(--muted);font-size:.82rem}
+.id{color:var(--muted);font-variant-numeric:tabular-nums}
+.marks{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.bar{width:64px;height:5px;background:var(--bg);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:9px}
+.g{display:inline-block;min-width:34px;text-align:center;padding:2px 10px;border-radius:99px;font-weight:600;font-size:.85rem;border:1px solid}
+.g-ap{color:#5fd6c3;border-color:rgba(95,214,195,.4);background:rgba(95,214,195,.1)}
+.g-a{color:#8b97ff;border-color:rgba(139,151,255,.4);background:rgba(139,151,255,.1)}
+.g-b{color:#e6c46e;border-color:rgba(230,196,110,.4);background:rgba(230,196,110,.1)}
+.g-c{color:#f0a268;border-color:rgba(240,162,104,.4);background:rgba(240,162,104,.1)}
+.g-f{color:var(--danger);border-color:rgba(255,107,122,.4);background:rgba(255,107,122,.1)}
+.act{text-align:right;white-space:nowrap}
+.ic{background:none;border:1px solid transparent;border-radius:8px;padding:6px 10px;color:var(--muted);transition:.2s}
+.ic:hover{color:var(--text);border-color:var(--line2);background:var(--surface2)}
+.ic.del:hover{color:var(--danger);border-color:rgba(255,107,122,.4)}
+
+.state{padding:56px 20px;text-align:center;color:var(--muted)}
+.state h3{font-family:var(--serif);font-weight:500;font-size:1.4rem;color:var(--text);margin-bottom:6px}
+.state .btn{margin-top:16px}
+.sk{height:16px;border-radius:6px;background:linear-gradient(90deg,var(--surface2),#222c48,var(--surface2));background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.pager div{display:flex;gap:8px;align-items:center}
+
+dialog{margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:18px;padding:0;width:min(480px,calc(100vw - 32px));box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(5,8,16,.7);backdrop-filter:blur(4px)}
+.dh{padding:22px 24px 0}.dh h2{font-family:var(--serif);font-weight:500;font-size:1.5rem}
+.dh p{color:var(--muted);font-size:.92rem;margin-top:4px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px 24px 24px}
+.fm label{display:grid;gap:6px;font-size:.88rem;color:var(--muted)}
+.fm label.full{grid-column:1/-1}
+.fm input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text)}
+.fm input:disabled{opacity:.5}
+.fm .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.ferr{grid-column:1/-1;color:var(--danger);font-size:.88rem;display:none}.ferr.show{display:block}
+
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:99}
+.toast{background:var(--surface2);border:1px solid var(--line2);border-left:3px solid var(--ok);padding:12px 16px;border-radius:10px;max-width:340px;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:pop .25s both}
+.toast.err{border-left-color:var(--danger)}
+
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){
+  thead{display:none}
+  table,tbody{display:block}
+  tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:16px;border-top:1px solid var(--line)}
+  td{border:0;padding:0}
+  td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
+  td.nm{grid-column:1/-1}td.nm::before{display:none}
+  td.act{grid-column:1/-1;text-align:left}
+  .fm{grid-template-columns:1fr}
+  .pager{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Student records</h1>
+      <p class="sub"><span class="dot" id="dot"></span><span id="conn">Connecting to API…</span></p>
+    </div>
+    <button class="btn primary" id="addBtn">+ Add student</button>
+  </header>
+
+  <section class="stats" id="stats">
+    <div class="stat"><span>Total students</span><b id="sTotal">–</b></div>
+    <div class="stat"><span>On this page</span><b id="sPage">–</b></div>
+    <div class="stat"><span>Average marks (this page)</span><b id="sAvg">–</b></div>
+    <div class="stat"><span>Top scorer (this page)</span><b id="sTop">–</b></div>
+  </section>
+
+  <section class="panel">
+    <div class="tools">
+      <form class="field id" id="idForm">
+        <input id="idIn" placeholder="Find by ID, e.g. S001" autocomplete="off" aria-label="Student ID">
+        <button class="btn" type="submit">Find</button>
+      </form>
+      <div class="field"><input id="courseIn" placeholder="Filter by course" autocomplete="off" aria-label="Course filter"></div>
+      <select id="sortSel" aria-label="Sort by">
+        <option value="name">Sort: name</option><option value="marks">Sort: marks</option><option value="age">Sort: age</option>
+      </select>
+      <select id="orderSel" aria-label="Order"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+      <select id="limSel" aria-label="Per page"><option>5</option><option selected>8</option><option>15</option><option>30</option></select>
+    </div>
+    <div class="banner" id="banner"><span id="bannerTx"></span><button id="clearBtn">Show all students</button></div>
+    <table>
+      <thead><tr><th>ID</th><th>Student</th><th>Course</th><th>Age</th><th>Marks</th><th>Grade</th><th></th></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+    <div id="msg"></div>
+    <div class="pager" id="pager">
+      <span id="pInfo"></span>
+      <div><button class="btn" id="prev">Previous</button><button class="btn" id="next">Next</button></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="formDlg">
+  <div class="dh"><h2 id="fTitle"></h2><p id="fSub"></p></div>
+  <form class="fm" id="form" novalidate>
+    <label>ID<input name="id" required placeholder="S001"></label>
+    <label>Name<input name="name" required minlength="2" maxlength="50"></label>
+    <label>Age<input name="age" type="number" required min="1" max="100"></label>
+    <label>Marks (0–100)<input name="marks" type="number" required min="0" max="100"></label>
+    <label class="full">Email<input name="email" type="email" required></label>
+    <label class="full">Course<input name="course" required maxlength="50" placeholder="Python"></label>
+    <div class="ferr" id="ferr"></div>
+    <div class="row"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn primary" id="fSave">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="delDlg">
+  <div class="dh"><h2>Delete student?</h2><p id="delTx"></p></div>
+  <div class="fm"><div class="row"><button class="btn" id="delNo">Keep student</button><button class="btn danger" id="delYes">Delete student</button></div></div>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000"; // change if your API runs elsewhere
+const S = {page:1, limit:8, course:"", sort:"name", order:"asc", total:0, items:[], single:false};
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const grade = m => m>=90?"A+":m>=80?"A":m>=70?"B":m>=60?"C":"F";
+const gcls = g => "g-" + g.replace("+","p").toLowerCase().replace("ap","ap");
+const initials = n => n.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+
+function toast(t, err){
+  const el = document.createElement("div");
+  el.className = "toast" + (err?" err":""); el.textContent = t;
+  $("#toasts").append(el); setTimeout(()=>el.remove(), 4200);
+}
+function setConn(ok){
+  $("#dot").className = "dot " + (ok?"on":"off");
+  $("#conn").textContent = ok ? "Connected to " + API_BASE : "API unreachable";
+}
+
+async function api(path, opts={}){
+  let r;
+  try { r = await fetch(API_BASE+path, {headers:{"Content-Type":"application/json"}, ...opts}); }
+  catch { setConn(false); throw new Error("Can't reach the API. Check that uvicorn is running and CORS is enabled."); }
+  setConn(true);
+  const data = await r.json().catch(()=>null);
+  if(!r.ok){
+    let d = data && data.detail;
+    if(Array.isArray(d)) d = d.map(e => `${(e.loc||[]).slice(1).join(".")}: ${String(e.msg).replace("Value error, ","")}`).join(". ");
+    throw new Error(d || "Request failed (" + r.status + ")");
+  }
+  return data;
+}
+
+async function load(){
+  skeleton();
+  const q = new URLSearchParams({page:S.page, limit:S.limit, sort_by:S.sort, order:S.order});
+  if(S.course) q.set("course", S.course);
+  try{
+    const d = await api("/students?" + q);
+    S.items = d.students; S.total = d.total_students; S.single = false;
+    const pages = Math.max(1, Math.ceil(S.total/S.limit));
+    if(!S.items.length && S.page > pages){ S.page = pages; return load(); }
+    render();
+  }catch(e){ S.items=[]; showState("Couldn't load students", e.message, "Try again", load); stats(); pager(); }
+}
+
+function skeleton(){
+  $("#msg").innerHTML = "";
+  $("#body").innerHTML = Array.from({length:Math.min(S.limit,5)},()=>`<tr><td colspan="7"><div class="sk"></div></td></tr>`).join("");
+}
+function showState(h, p, btn, fn){
+  $("#body").innerHTML = "";
+  $("#msg").innerHTML = `<div class="state"><h3>${esc(h)}</h3><p>${esc(p)}</p>${btn?`<button class="btn" id="stBtn">${esc(btn)}</button>`:""}</div>`;
+  if(btn) $("#stBtn").onclick = fn;
+}
+
+function render(){
+  $("#banner").classList.toggle("show", S.single);
+  if(!S.items.length){
+    stats(); pager();
+    return S.course
+      ? showState("No students in “" + S.course + "”", "Check the spelling or clear the course filter.", "Clear filter", ()=>{S.course="";$("#courseIn").value="";S.page=1;load();})
+      : showState("No students yet", "Add the first student to start building your records.", "Add student", ()=>openForm());
+  }
+  $("#msg").innerHTML = "";
+  $("#body").innerHTML = S.items.map(s => { const g = grade(s.marks); return `
+    <tr data-id="${esc(s.id)}">
+      <td data-label="ID" class="id">${esc(s.id)}</td>
+      <td class="nm"><div class="who"><span class="av">${esc(initials(s.name))}</span><div>${esc(s.name)}<small>${esc(s.email)}</small></div></div></td>
+      <td data-label="Course">${esc(s.course)}</td>
+      <td data-label="Age">${s.age}</td>
+      <td data-label="Marks"><div class="marks"><span class="bar"><i style="width:${s.marks}%"></i></span>${s.marks}</div></td>
+      <td data-label="Grade"><span class="g ${gcls(g)}">${g}</span></td>
+      <td class="act"><button class="ic" data-act="edit">Edit</button><button class="ic del" data-act="del">Delete</button></td>
+    </tr>`}).join("");
+  stats(); pager();
+}
+
+function stats(){
+  const it = S.items, n = it.length;
+  $("#sTotal").textContent = S.single ? "–" : S.total;
+  $("#sPage").textContent = n;
+  $("#sAvg").textContent = n ? (it.reduce((a,s)=>a+s.marks,0)/n).toFixed(1) : "–";
+  const top = n ? it.reduce((a,s)=>s.marks>a.marks?s:a) : null;
+  $("#sTop").textContent = top ? top.name.split(" ")[0] + " · " + top.marks : "–";
+}
+function pager(){
+  const pages = Math.max(1, Math.ceil(S.total/S.limit));
+  $("#pager").style.display = S.single ? "none" : "flex";
+  $("#pInfo").textContent = S.total ? `Page ${S.page} of ${pages} · ${S.total} student${S.total===1?"":"s"}` : "";
+  $("#prev").disabled = S.page <= 1; $("#next").disabled = S.page >= pages;
+}
+
+// --- find by id
+$("#idForm").onsubmit = async e => {
+  e.preventDefault();
+  const id = $("#idIn").value.trim(); if(!id) return;
+  skeleton();
+  try{
+    const s = await api("/student/" + encodeURIComponent(id));
+    S.items = [s]; S.single = true;
+    $("#bannerTx").textContent = "Showing the student with ID " + s.id;
+    render();
+  }catch(err){ toast(err.message, true); load(); }
+};
+$("#clearBtn").onclick = () => { $("#idIn").value=""; S.single=false; load(); };
+
+// --- filters
+let t; $("#courseIn").oninput = e => { clearTimeout(t); t = setTimeout(()=>{ S.course = e.target.value.trim(); S.page=1; load(); }, 300); };
+$("#sortSel").onchange = e => { S.sort = e.target.value; S.page=1; load(); };
+$("#orderSel").onchange = e => { S.order = e.target.value; S.page=1; load(); };
+$("#limSel").onchange = e => { S.limit = +e.target.value; S.page=1; load(); };
+$("#prev").onclick = () => { S.page--; load(); };
+$("#next").onclick = () => { S.page++; load(); };
+
+// --- add / edit
+const dlg = $("#formDlg"), form = $("#form"); let editing = null;
+function openForm(s){
+  editing = s || null; form.reset(); $("#ferr").classList.remove("show");
+  $("#fTitle").textContent = s ? "Edit student" : "Add student";
+  $("#fSub").textContent = s ? "Only the fields you change are sent." : "All fields are required.";
+  form.id.disabled = !!s;
+  if(s) for(const k of ["id","name","age","marks","email","course"]) form[k].value = s[k];
+  dlg.showModal(); (s ? form.name : form.id).focus();
+}
+$("#addBtn").onclick = () => openForm();
+$("#fCancel").onclick = () => dlg.close();
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  const err = m => { $("#ferr").textContent = m; $("#ferr").classList.add("show"); };
+  if(!form.checkValidity()){ form.reportValidity(); return; }
+  const v = Object.fromEntries(new FormData(form));
+  if(editing) v.id = editing.id;
+  v.age = +v.age; v.marks = +v.marks;
+  $("#fSave").disabled = true;
+  try{
+    if(editing){
+      const diff = {};
+      for(const k of ["name","age","marks","email","course"]) if(v[k] !== editing[k]) diff[k] = v[k];
+      if(!Object.keys(diff).length){ dlg.close(); return toast("Nothing changed"); }
+      await api("/UpdateStudent/" + encodeURIComponent(editing.id), {method:"PUT", body:JSON.stringify(diff)});
+      toast("Student updated");
+    }else{
+      await api("/CreateStudent", {method:"POST", body:JSON.stringify(v)});
+      toast("Student added");
+    }
+    dlg.close(); S.single=false; load();
+  }catch(ex){ err(ex.message); }
+  finally{ $("#fSave").disabled = false; }
+};
+
+// --- row actions + delete
+let delTarget = null; const dd = $("#delDlg");
+$("#body").onclick = e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const s = S.items.find(x => x.id === b.closest("tr").dataset.id); if(!s) return;
+  if(b.dataset.act === "edit") openForm(s);
+  else { delTarget = s; $("#delTx").textContent = `${s.name} (${s.id}) will be removed permanently.`; dd.showModal(); }
+};
+$("#delNo").onclick = () => dd.close();
+$("#delYes").onclick = async () => {
+  try{
+    await api("/DeleteStudent/" + encodeURIComponent(delTarget.id), {method:"DELETE"});
+    toast("Student deleted"); dd.close(); S.single=false; load();
+  }catch(ex){ dd.close(); toast(ex.message, true); }
+};
+[dlg, dd].forEach(d => d.addEventListener("click", e => { if(e.target === d) d.close(); }));
+
+load();
+</script>
+</body>
+</html>

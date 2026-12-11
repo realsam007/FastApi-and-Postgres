@@ -107,8 +107,9 @@ def get_db():
 # Part 8 : Create the FastAPI app
 from fastapi import FastAPI, Path,Depends, Query
 from sqlalchemy.orm import Session
+from fastapi.middleware.cors import CORSMiddleware
 app=FastAPI()
-
+app.add_middleware(CORSMiddleware,allow_origins=["*"],allow_methods=["*"],allow_headers=["*"])
 # Part 9 : GET one Student 
 @app.get("/student/{student_id}",response_model=StudentResponse,tags=["GET Route"])
 def get_student(
